@@ -1,0 +1,148 @@
+import React, { useState } from 'react';
+import { BookOpen, HelpCircle, PlayCircle, Info, MessageCircle } from 'lucide-react';
+
+const App = () => {
+  const [verbType, setVerbType] = useState('be');
+  const [sentenceType, setSentenceType] = useState('statement');
+  const [isProgressive, setIsProgressive] = useState(false);
+  const [subject, setSubject] = useState('I');
+  const [showContractions, setShowContractions] = useState(false);
+  
+  const subjects = ['I', 'You', 'He/She', 'They'];
+  
+  const getVerbData = () => {
+    if (verbType === 'be') {
+      const forms = {
+        'I': { base: 'am', short: "I'm", neg: 'am not', negShort: ["I'm not"], q: 'Am I' },
+        'You': { base: 'are', short: "You're", neg: 'are not', negShort: ["You're not", "You aren't"], q: 'Are you' },
+        'He/She': { base: 'is', short: "He's / She's", neg: 'is not', negShort: ["He's/She's not", "He/She isn't"], q: 'Is he/she' },
+        'They': { base: 'are', short: "They're", neg: 'are not', negShort: ["They're not", "They aren't"], q: 'Are they' }
+      };
+      const complement = isProgressive ? 'studying (공부하는 중)' : 'happy (행복한)';
+      const data = forms[subject];
+
+      if (sentenceType === 'statement') {
+        return showContractions ? `${data.short} ${complement}.` : `${subject} ${data.base} ${complement}.`;
+      }
+      if (sentenceType === 'negative') {
+        return showContractions ? `${data.negShort[0]} ${complement}.` : `${subject} ${data.neg} ${complement}.`;
+      }
+      if (sentenceType === 'question') return `${data.q} ${complement}?`;
+    } else {
+      const forms = {
+        'I': { base: 'study', s: 'study', do: 'do', doNot: "don't" },
+        'You': { base: 'study', s: 'study', do: 'do', doNot: "don't" },
+        'He/She': { base: 'studies', s: 'study', do: 'does', doNot: "doesn't" },
+        'They': { base: 'study', s: 'study', do: 'do', doNot: "don't" }
+      };
+      const data = forms[subject];
+
+      if (sentenceType === 'statement') return `${subject} ${data.base} English.`;
+      if (sentenceType === 'negative') {
+        return showContractions ? `${subject} ${data.doNot} ${data.s} English.` : `${subject} ${data.do} not ${data.s} English.`;
+      }
+      if (sentenceType === 'question') return `${data.do.charAt(0).toUpperCase() + data.do.slice(1)} ${subject.toLowerCase()} ${data.s} English?`;
+    }
+  };
+
+  const getExplanation = () => {
+    if (verbType === 'be') return isProgressive ? "진행형: be동사 + ~ing" : "be동사: 주어의 상태/정체";
+    return "일반동사: 주어의 동작/행위";
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans text-slate-900">
+      <div className="max-w-3xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+        <div className="bg-indigo-600 p-6 text-white flex justify-between items-center">
+          <div>
+            <div className="flex items-center gap-3 mb-2">
+              <BookOpen className="w-8 h-8" />
+              <h1 className="text-2xl font-bold">English Verb Master</h1>
+            </div>
+            <p className="opacity-90 text-sm">기초 영문법 시뮬레이터</p>
+          </div>
+          <button 
+            onClick={() => setShowContractions(!showContractions)}
+            className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${showContractions ? 'bg-amber-400 text-amber-900' : 'bg-indigo-500 text-white border border-indigo-400'}`}
+          >
+            축약형 모드: {showContractions ? 'ON' : 'OFF'}
+          </button>
+        </div>
+
+        <div className="p-6 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">1. 동사 선택</label>
+              <div className="flex gap-2">
+                <button onClick={() => {setVerbType('be'); setIsProgressive(false);}} className={`flex-1 py-2 rounded-xl text-sm font-bold ${verbType === 'be' && !isProgressive ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500' : 'bg-slate-100'}`}>be동사</button>
+                <button onClick={() => {setVerbType('action'); setIsProgressive(false);}} className={`flex-1 py-2 rounded-xl text-sm font-bold ${verbType === 'action' ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500' : 'bg-slate-100'}`}>일반동사</button>
+                <button onClick={() => {setVerbType('be'); setIsProgressive(true);}} className={`flex-1 py-2 rounded-xl text-sm font-bold ${isProgressive ? 'bg-indigo-100 text-indigo-700 ring-2 ring-indigo-500' : 'bg-slate-100'}`}>진행형</button>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <label className="text-xs font-bold text-slate-400 uppercase tracking-widest">2. 주어 선택</label>
+              <div className="flex gap-2">
+                {subjects.map(s => (
+                  <button key={s} onClick={() => setSubject(s)} className={`flex-1 py-2 rounded-xl text-sm font-bold ${subject === s ? 'bg-indigo-600 text-white' : 'bg-slate-100'}`}>{s}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex gap-3">
+            {['statement', 'negative', 'question'].map(type => (
+              <button key={type} onClick={() => setSentenceType(type)} className={`flex-1 py-3 rounded-xl font-bold border-2 ${sentenceType === type ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-100 text-slate-400'}`}>
+                {type === 'statement' ? '평서문' : type === 'negative' ? '부정문' : '의문문'}
+              </button>
+            ))}
+          </div>
+
+          <div className="p-8 bg-slate-900 rounded-3xl text-white space-y-4">
+            <div className="flex items-center gap-2 text-indigo-400 text-xs font-mono">
+              <Info size={14} /> <span>{getExplanation()}</span>
+            </div>
+            <h2 className="text-3xl font-bold tracking-tight">{getVerbData()}</h2>
+            <div className="pt-4 border-t border-slate-800">
+              <p className="text-slate-400 text-sm">축약형은 주로 말할 때(Speaking) 많이 사용해요!</p>
+            </div>
+          </div>
+
+          {/* Contraction Summary Table */}
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5">
+            <h3 className="text-sm font-bold text-slate-700 mb-4 flex items-center gap-2">
+              <MessageCircle size={16} className="text-indigo-500" /> be동사 축약형 정리
+            </h3>
+            <div className="grid grid-cols-2 gap-4 text-xs">
+              <div className="bg-white p-3 rounded-lg border border-slate-200">
+                <p className="font-bold text-indigo-600 mb-2">긍정 축약</p>
+                <ul className="space-y-1 text-slate-600">
+                  <li>I am → <strong>I'm</strong></li>
+                  <li>You are → <strong>You're</strong></li>
+                  <li>He/She is → <strong>He's / She's</strong></li>
+                  <li>It is → <strong>It's</strong></li>
+                  <li>They are → <strong>They're</strong></li>
+                </ul>
+              </div>
+              <div className="bg-white p-3 rounded-lg border border-slate-200">
+                <p className="font-bold text-rose-600 mb-2">부정 축약</p>
+                <ul className="space-y-1 text-slate-600">
+                  <li>am not → (축약 없음)</li>
+                  <li>are not → <strong>aren't</strong></li>
+                  <li>is not → <strong>isn't</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {/* Footer with Creator Name */}
+      <div className="mt-8 text-center space-y-1">
+        <p className="text-slate-500 font-medium">제작 노유진</p>
+        <p className="text-slate-400 text-xs">© 2024 English Verb Master Interactive Learning Tool</p>
+      </div>
+    </div>
+  );
+};
+
+export default App;
